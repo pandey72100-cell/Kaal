@@ -66,7 +66,9 @@ function speak(){
  if ("speechSynthesis" in window) {
   speechSynthesis.cancel();
   speechSynthesis.speak(
-   new SpeechSynthesisUtterance("Hello Boss. I am Kaal. How can I help you?")
+ let msg = new SpeechSynthesisUtterance("नमस्ते बॉस, मैं काल हूँ। बताइए, मैं आपकी क्या मदद कर सकता हूँ?");
+msg.lang = "hi-IN";
+speechSynthesis.speak(msg);
   );
  }
 }
