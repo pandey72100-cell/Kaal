@@ -1,48 +1,191 @@
 
 
+
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KAAL AI</title>
+
 <style>
-* {box-sizing:border-box}
+* { box-sizing:border-box; }
+
 body {
- margin:0;background:#020814;color:#d9faff;
- font-family:Arial,sans-serif;min-height:100vh;
- display:flex;flex-direction:column;
- align-items:center;justify-content:center;text-align:center;
+ margin:0;
+ min-height:100vh;
+ background:#020814;
+ color:#d9faff;
+ font-family:Arial,sans-serif;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
 }
-h1 {color:#32dfff;letter-spacing:8px;text-shadow:0 0 20px #00bfff}
+
+h1 {
+ color:#32dfff;
+ letter-spacing:10px;
+ font-size:40px;
+ text-shadow:0 0 25px #00bfff;
+}
+
 .circle {
- width:210px;height:210px;border:3px solid #20dfff;
- border-radius:50%;display:grid;place-items:center;
- margin:35px;box-shadow:0 0 25px #00bfff,inset 0 0 30px #007bff;
+ width:210px;
+ height:210px;
+ border:3px solid #20dfff;
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+ margin:30px;
+ box-shadow:0 0 30px #00bfff,
+ inset 0 0 30px #007bff;
  animation:pulse 2s infinite;
 }
-.core {width:110px;height:110px;border:2px solid #8af5ff;border-radius:50%;box-shadow:0 0 35px #00dfff}
-button {background:#063c59;color:white;border:1px solid #27dfff;padding:14px 28px;border-radius:30px;font-size:17px}
-#status {margin-top:20px;color:#65eaff}
-@keyframes pulse {50% {transform:scale(1.06);box-shadow:0 0 45px #00bfff}}
-</style>
-</head>
-<body>
-<h1>KAAL</h1>
-<p>PERSONAL AI ASSISTANT</p>
-<div class="circle"><div class="core"></div></div>
-<button onclick="speak()">ACTIVATE KAAL</button>
-<p id="status">SYSTEM READY</p>
-<script>
-function speak(){
- document.getElementById("status").innerText="KAAL READY";
- if ("speechSynthesis" in window) {
-  speechSynthesis.cancel();
-  let msg = SpeechSynthesisUtterance("नमस्ते बॉस, मैं काल हूँ। बताइए, मैं आपकी क्या मदद कर सकता हूँ?");
-  msg.lang = "hi-IN";
-  speechSynthesis.speak(msg);
+
+.core {
+ width:110px;
+ height:110px;
+ border:2px solid #8af5ff;
+ border-radius:50%;
+ box-shadow:0 0 35px #00dfff;
+}
+
+button {
+ background:#063c59;
+ color:white;
+ border:1px solid #27dfff;
+ padding:14px 25px;
+ border-radius:30px;
+ font-size:16px;
+ margin:8px;
+}
+
+#status { color:#65eaff; }
+
+#answer {
+ max-width:90%;
+ padding:12px;
+ line-height:1.5;
+}
+
+@keyframes pulse {
+ 50% {
+  transform:scale(1.06);
+  box-shadow:0 0 45px #00bfff;
  }
 }
+</style>
+</head>
+
+<body>
+
+<h1>KAAL</h1>
+<p>PERSONAL AI ASSISTANT</p>
+
+<div class="circle">
+ <div class="core"></div>
+</div>
+
+<button onclick="activateKaal()">ACTIVATE KAAL</button>
+<button onclick="listenKaal()">🎙️ TALK TO KAAL</button>
+
+<p id="status">SYSTEM READY</p>
+<p id="answer">Hello Boss. I am KAAL.</p>
+
+<script>
+
+let voices = [];
+
+function loadVoices() {
+ voices = speechSynthesis.getVoices();
+}
+
+loadVoices();
+speechSynthesis.onvoiceschanged = loadVoices;
+
+function speak(text) {
+ speechSynthesis.cancel();
+
+ let msg = new SpeechSynthesisUtterance(text);
+
+ let maleVoice = voices.find(v =>
+  /male|david|mark|daniel|alex|james|fred/i.test(v.name)
+  && /^en/i.test(v.lang)
+ );
+
+ if (maleVoice) {
+  msg.voice = maleVoice;
+ } else {
+  let englishVoice = voices.find(v =>
+   /^en/i.test(v.lang)
+  );
+  if (englishVoice) msg.voice = englishVoice;
+ }
+
+ msg.lang = "en-US";
+ msg.rate = 0.88;
+ msg.pitch = 0.75;
+ msg.volume = 1;
+
+ speechSynthesis.speak(msg);
+}
+
+function activateKaal() {
+ document.getElementById("status").innerText =
+ "KAAL ONLINE";
+
+ document.getElementById("answer").innerText =
+ "Hello Boss. I am Kaal. How can I help you?";
+
+ speak("Hello Boss. I am Kaal. How can I help you?");
+}
+
+function listenKaal() {
+
+ const SpeechRecognition =
+ window.SpeechRecognition ||
+ window.webkitSpeechRecognition;
+
+ if (!SpeechRecognition) {
+  document.getElementById("status").innerText =
+  "Voice recognition not supported. Please use Safari.";
+  return;
+ }
+
+ let recognition = new SpeechRecognition();
+
+ recognition.lang = "hi-IN";
+ recognition.continuous = false;
+ recognition.interimResults = false;
+
+ recognition.onstart = function() {
+  document.getElementById("status").innerText =
+  "KAAL IS LISTENING...";
+ };
+
+ recognition.onresult = function(event) {
+
+  let userText = event.results[0][0].transcript;
+
+  document.getElementById("answer").innerText =
+  "You: " + userText;
+
+  document.getElementById("status").innerText =
+  "VOICE RECEIVED";
+
+  speak("Boss, I heard you say " + userText);
+ };
+
+ recognition.onerror = function() {
+  document.getElementById("status").innerText =
+  "Microphone error. Please try again.";
+ };
+
+ recognition.start();
+}
+
 </script>
 </body>
 </html>
