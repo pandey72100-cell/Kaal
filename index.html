@@ -38,7 +38,7 @@ function speak(){
  document.getElementById("status").innerText="KAAL READY";
  if ("speechSynthesis" in window) {
   speechSynthesis.cancel();
-  let msg = let msg = new SpeechSynthesisUtterance("नमस्ते बॉस, मैं काल हूँ। बताइए, मैं आपकी क्या मदद कर सकता हूँ?");
+  let msg = SpeechSynthesisUtterance("नमस्ते बॉस, मैं काल हूँ। बताइए, मैं आपकी क्या मदद कर सकता हूँ?");
   msg.lang = "hi-IN";
   speechSynthesis.speak(msg);
  }
